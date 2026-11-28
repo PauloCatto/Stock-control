@@ -106,6 +106,8 @@
 }
 
 .glass-card {
+  position: relative;
+  overflow: hidden;
   width: 100%;
   max-width: 420px;
   background: rgba(255, 255, 255, 0.03);
@@ -214,6 +216,45 @@
 
 .link-btn:hover {
   color: #c084fc;
+}
+
+.link-btn.disabled {
+  opacity: 0.5;
+  pointer-events: none;
+  cursor: not-allowed;
+}
+
+.loading-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(6, 9, 24, 0.72);
+  backdrop-filter: blur(6px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  z-index: 10;
+  color: #f8fafc;
+  font-size: 1rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  animation: fadeIn 0.2s ease-out;
+}
+
+.loading-spinner {
+  font-size: 2.25rem;
+  color: #818cf8;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
 }
 
 @media (max-width: 992px) {

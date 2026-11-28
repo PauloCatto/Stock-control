@@ -41,18 +41,32 @@
         <button
           type="submit"
           pButton
-          label="Entrar"
-          [disabled]="!loginForm.valid"
+          [label]="isLoading ? 'Entrando...' : 'Entrar'"
+          [loading]="isLoading"
+          [disabled]="!loginForm.valid || isLoading"
         ></button>
       </form>
 
       <div class="action-links">
-        <span class="link-btn" (click)="activeCard = 'changePassword'">
+        <span
+          class="link-btn"
+          [class.disabled]="isLoading"
+          (click)="switchCard('changePassword')"
+        >
           Esqueci / Alterar Senha
         </span>
-        <span class="link-btn" (click)="activeCard = 'signup'">
+        <span
+          class="link-btn"
+          [class.disabled]="isLoading"
+          (click)="switchCard('signup')"
+        >
           Criar Nova Conta
         </span>
+      </div>
+
+      <div class="loading-overlay" *ngIf="isLoading" aria-live="polite" aria-busy="true">
+        <i class="pi pi-spin pi-spinner loading-spinner"></i>
+        <span>Autenticando...</span>
       </div>
     </div>
 
@@ -93,15 +107,25 @@
         <button
           type="submit"
           pButton
-          label="Cadastrar"
-          [disabled]="!signupForm.valid"
+          [label]="isLoading ? 'Cadastrando...' : 'Cadastrar'"
+          [loading]="isLoading"
+          [disabled]="!signupForm.valid || isLoading"
         ></button>
       </form>
 
       <div class="action-links" style="justify-content: center;">
-        <span class="link-btn" (click)="activeCard = 'login'">
+        <span
+          class="link-btn"
+          [class.disabled]="isLoading"
+          (click)="switchCard('login')"
+        >
           Já tenho uma conta. Fazer Login
         </span>
+      </div>
+
+      <div class="loading-overlay" *ngIf="isLoading" aria-live="polite" aria-busy="true">
+        <i class="pi pi-spin pi-spinner loading-spinner"></i>
+        <span>Criando conta...</span>
       </div>
     </div>
 
@@ -142,15 +166,25 @@
         <button
           type="submit"
           pButton
-          label="Atualizar Senha"
-          [disabled]="!changePasswordForm.valid"
+          [label]="isLoading ? 'Atualizando...' : 'Atualizar Senha'"
+          [loading]="isLoading"
+          [disabled]="!changePasswordForm.valid || isLoading"
         ></button>
       </form>
 
       <div class="action-links" style="justify-content: center;">
-        <span class="link-btn" (click)="activeCard = 'login'">
+        <span
+          class="link-btn"
+          [class.disabled]="isLoading"
+          (click)="switchCard('login')"
+        >
           Voltar para o Login
         </span>
+      </div>
+
+      <div class="loading-overlay" *ngIf="isLoading" aria-live="polite" aria-busy="true">
+        <i class="pi pi-spin pi-spinner loading-spinner"></i>
+        <span>Atualizando senha...</span>
       </div>
     </div>
 

@@ -6,7 +6,7 @@ import { UserService } from './../../services/user/user.service';
 import { Component, OnDestroy } from '@angular/core';
 import { FormBuilder, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
-import { Subject, takeUntil } from 'rxjs';
+import { finalize, Subject, takeUntil } from 'rxjs';
 
 @Component({
   selector: 'app-home',
@@ -16,6 +16,7 @@ import { Subject, takeUntil } from 'rxjs';
 export class HomeComponent implements OnDestroy {
   private destroy$ = new Subject<void>();
   activeCard: 'login' | 'signup' | 'changePassword' = 'login';
+  isLoading: boolean = false;
 
   loginForm = this.formBuilder.group({
     email: ['', Validators.required],
@@ -42,11 +43,22 @@ export class HomeComponent implements OnDestroy {
     private router: Router
   ) {}
 
+  switchCard(card: 'login' | 'signup' | 'changePassword'): void {
+    if (this.isLoading) {
+      return;
+    }
+    this.activeCard = card;
+  }
+
   onSubmitLoginForm(): void {
-    if (this.loginForm.value && this.loginForm.valid) {
+    if (this.loginForm.value && this.loginForm.valid && !this.isLoading) {
+      this.isLoading = true;
       this.userService
         .authUser(this.loginForm.value as AuthRequest)
-        .pipe(takeUntil(this.destroy$))
+        .pipe(
+          takeUntil(this.destroy$),
+          finalize(() => (this.isLoading = false))
+        )
         .subscribe({
           next: (response) => {
             if (response) {
@@ -76,7 +88,8 @@ export class HomeComponent implements OnDestroy {
   }
 
   onSubmitSignupForm(): void {
-    if (this.signupForm.valid) {
+    if (this.signupForm.valid && !this.isLoading) {
+      this.isLoading = true;
       const signupData: SignupUserRequest = {
         name: this.signupForm.value.name as string,
         email: this.signupForm.value.email as string,
@@ -84,7 +97,10 @@ export class HomeComponent implements OnDestroy {
       };
       this.userService
         .signupUser(signupData)
-        .pipe(takeUntil(this.destroy$))
+        .pipe(
+          takeUntil(this.destroy$),
+          finalize(() => (this.isLoading = false))
+        )
         .subscribe({
           next: (response) => {
             this.signupForm.reset();
@@ -110,10 +126,14 @@ export class HomeComponent implements OnDestroy {
   }
 
   onSubmitChangePasswordForm(): void {
-    if (this.changePasswordForm.valid) {
+    if (this.changePasswordForm.valid && !this.isLoading) {
+      this.isLoading = true;
       this.userService
         .changePassword(this.changePasswordForm.value)
-        .pipe(takeUntil(this.destroy$))
+        .pipe(
+          takeUntil(this.destroy$),
+          finalize(() => (this.isLoading = false))
+        )
         .subscribe({
           next: (response) => {
             this.changePasswordForm.reset();
